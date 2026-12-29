@@ -37,6 +37,18 @@ export function startWireframe(canvas: HTMLCanvasElement): void {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   let size = 0;
   let dpr = 1;
+  let lastT = 0;
+  let g = "255, 176, 0";
+  let g2 = "255, 201, 77";
+  let glowBlur = 6;
+
+  const readTheme = () => {
+    const cs = getComputedStyle(document.documentElement);
+    g = cs.getPropertyValue("--g-rgb").trim() || g;
+    g2 = cs.getPropertyValue("--g2-rgb").trim() || g2;
+    glowBlur = parseFloat(cs.getPropertyValue("--glow-blur")) || 0;
+  };
+  readTheme();
 
   const resize = () => {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -46,6 +58,7 @@ export function startWireframe(canvas: HTMLCanvasElement): void {
   };
 
   const draw = (t: number) => {
+    lastT = t;
     const speed = reduce.matches ? 0.02 : 0.15;
     const ay = t * 0.001 * speed + 0.6;
     const ax = 0.45 + Math.sin(t * 0.0002 * speed * 4) * 0.1;
@@ -55,7 +68,7 @@ export function startWireframe(canvas: HTMLCanvasElement): void {
     const scale = size * 0.17;
 
     ctx.lineWidth = 1;
-    ctx.strokeStyle = "rgba(57,255,136,0.22)";
+    ctx.strokeStyle = `rgba(${g},0.22)`;
     ctx.setLineDash([2, 5]);
     for (const r of [0.46, 0.34]) {
       ctx.beginPath();
@@ -64,7 +77,7 @@ export function startWireframe(canvas: HTMLCanvasElement): void {
     }
     ctx.setLineDash([]);
 
-    ctx.strokeStyle = "rgba(57,255,136,0.3)";
+    ctx.strokeStyle = `rgba(${g},0.3)`;
     for (let i = 0; i < 72; i++) {
       const a = (i / 72) * Math.PI * 2;
       const r1 = size * 0.46;
@@ -80,7 +93,7 @@ export function startWireframe(canvas: HTMLCanvasElement): void {
     ctx.lineTo(c, size * 0.98);
     ctx.moveTo(size * 0.02, c);
     ctx.lineTo(size * 0.98, c);
-    ctx.strokeStyle = "rgba(57,255,136,0.12)";
+    ctx.strokeStyle = `rgba(${g},0.12)`;
     ctx.stroke();
 
     const pts = verts.map((v) => {
@@ -90,18 +103,18 @@ export function startWireframe(canvas: HTMLCanvasElement): void {
     });
 
     ctx.lineCap = "round";
-    ctx.shadowColor = "#39ff88";
-    ctx.shadowBlur = 6;
+    ctx.shadowColor = `rgb(${g})`;
+    ctx.shadowBlur = glowBlur;
     for (const [a, b] of edges) {
       const depth = (pts[a].z + pts[b].z) / 2;
       const alpha = 0.35 + ((depth + 2) / 4) * 0.6;
-      ctx.strokeStyle = `rgba(93,255,158,${alpha.toFixed(2)})`;
+      ctx.strokeStyle = `rgba(${g2},${alpha.toFixed(2)})`;
       ctx.beginPath();
       ctx.moveTo(pts[a].x, pts[a].y);
       ctx.lineTo(pts[b].x, pts[b].y);
       ctx.stroke();
     }
-    ctx.fillStyle = "#5dff9e";
+    ctx.fillStyle = `rgb(${g2})`;
     for (const p of pts) {
       ctx.beginPath();
       ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
@@ -125,6 +138,10 @@ export function startWireframe(canvas: HTMLCanvasElement): void {
     resize();
     draw(performance.now());
   }).observe(canvas);
+  window.addEventListener("themechange", () => {
+    readTheme();
+    draw(lastT || performance.now());
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) cancelAnimationFrame(raf);
     else start();

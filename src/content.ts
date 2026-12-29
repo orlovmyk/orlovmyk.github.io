@@ -12,6 +12,7 @@ export interface Content {
   role: string;
   about: string;
   focus: string[];
+  stack: { title: string; items: string[] }[];
   game: {
     name: string;
     description: string;
@@ -35,7 +36,17 @@ export const content: Content = {
     "Kubernetes",
     "CI/CD",
     "Security / hardening",
-    "Browser games",
+  ],
+  stack: [
+    { title: "Cloud", items: ["AWS", "GCP", "Hetzner", "Cloudflare"] },
+    { title: "Infrastructure", items: ["Terraform", "Kubernetes", "Helm", "Kustomize", "Docker", "Ansible", "k3s", "Cilium", "Istio"] },
+    { title: "Web servers", items: ["NGINX", "Traefik"] },
+    { title: "CI/CD", items: ["Argo CD", "Jenkins", "GitHub Actions", "Trivy", "SonarQube"] },
+    { title: "Security", items: ["Vault", "Harbor", "cert-manager", "Falco", "Kyverno", "External Secrets"] },
+    { title: "Observability", items: ["Prometheus", "Grafana", "Alertmanager", "Loki", "OpenTelemetry", "Tempo", "incident.io"] },
+    { title: "Databases", items: ["PostgreSQL (CloudNativePG)", "Redis", "MongoDB"] },
+    { title: "Languages", items: ["TypeScript", "Python", "Bash", "Java"] },
+    { title: "Using AI", items: ["Grok Build", "Grok Bot", "Copilot"] },
   ],
   game: {
     name: "Override Day",

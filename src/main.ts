@@ -1,6 +1,7 @@
 import "./style.css";
 import { content } from "./content";
 import { startWireframe } from "./wireframe";
+import { initTheme, themeMarkup } from "./theme";
 
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -31,17 +32,18 @@ const thumb = `
 document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
 <a class="skip" href="#main">Skip to content</a>
 <div class="ruler" aria-hidden="true"></div>
+${themeMarkup()}
 <header class="hero frame">
   <div class="hero-text">
     <p class="label">// ${esc(c.handle)}</p>
     <h1>${esc(c.name)}</h1>
     <p class="role">${esc(c.role)}<span class="cursor" aria-hidden="true">_</span></p>
     <nav class="hero-nav" aria-label="Sections">
-      <a href="#about">about</a><a href="#game">game</a><a href="#links">links</a>
+      <a href="#about">about</a><a href="#links">links</a><a href="#games">games</a>
     </nav>
   </div>
   <div class="hero-art">
-    <canvas id="wire" aria-label="Rotating green wireframe icosahedron" role="img"></canvas>
+    <canvas id="wire" aria-label="Rotating wireframe icosahedron" role="img"></canvas>
     <span class="callout" aria-hidden="true">ICOSA · 12V / 30E</span>
   </div>
 </header>
@@ -51,10 +53,47 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
     <h2 id="about-h">What I do</h2>
     <p class="lead">${esc(c.about)}</p>
     <ul class="focus">${c.focus.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+    <details class="fold stack-fold">
+      <summary>
+        <span class="sum-text">Full stack</span>
+        <span class="ind" aria-hidden="true"></span>
+      </summary>
+      <div class="fold-body">
+        <div class="stack">
+          ${c.stack
+            .map(
+              (g) =>
+                `<div class="stack-group"><h4>${esc(g.title)}</h4><ul>${g.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div>`,
+            )
+            .join("")}
+        </div>
+      </div>
+    </details>
   </section>
-  <section id="game" class="frame" aria-labelledby="game-h">
-    <p class="label">02 / game</p>
-    <h2 id="game-h">${esc(c.game.name)}</h2>
+  <section id="links" class="frame" aria-labelledby="links-h">
+    <details class="fold" data-nav-open open>
+      <summary>
+        <span class="sum-text">
+          <span class="label">02 / links</span>
+          <h2 id="links-h">Find me</h2>
+        </span>
+        <span class="ind" aria-hidden="true"></span>
+      </summary>
+      <div class="fold-body">
+        <ul class="links">
+          ${c.links
+            .map(
+              (l) =>
+                `<li><a href="${esc(l.href)}" rel="noopener"><span>${esc(l.label)}</span><span class="dim">${esc(l.handle)}</span></a></li>`,
+            )
+            .join("")}
+        </ul>
+      </div>
+    </details>
+  </section>
+  <section id="games" class="frame" aria-labelledby="games-h">
+    <p class="label">03 / games</p>
+    <h2 id="games-h">${esc(c.game.name)}</h2>
     <div class="game">
       <div class="game-art">${thumb}</div>
       <div>
@@ -66,22 +105,33 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
       </div>
     </div>
   </section>
-  <section id="links" class="frame" aria-labelledby="links-h">
-    <p class="label">03 / links</p>
-    <h2 id="links-h">Find me</h2>
-    <ul class="links">
-      ${c.links
-        .map(
-          (l) =>
-            `<li><a href="${esc(l.href)}" rel="noopener"><span>${esc(l.label)}</span><span class="dim">${esc(l.handle)}</span></a></li>`,
-        )
-        .join("")}
-    </ul>
-  </section>
 </main>
 <footer>
   <span>© ${new Date().getFullYear()} ${esc(c.name)}</span>
 </footer>
 `;
 
+const openFor = (hash: string) => {
+  const id = decodeURIComponent(hash.replace(/^#/, ""));
+  if (!id) return null;
+  const target = document.getElementById(id);
+  const fold = target?.matches("section") ? target.querySelector<HTMLDetailsElement>("details.fold[data-nav-open]") : null;
+  if (fold) fold.open = true;
+  return target;
+};
+
+document.querySelectorAll<HTMLAnchorElement>(".hero-nav a").forEach((a) => {
+  a.addEventListener("click", (e) => {
+    const target = openFor(a.getAttribute("href") ?? "");
+    if (target && location.hash === a.getAttribute("href")) {
+      e.preventDefault();
+      target.scrollIntoView();
+    }
+  });
+});
+window.addEventListener("hashchange", () => openFor(location.hash));
+const initial = openFor(location.hash);
+if (initial) initial.scrollIntoView();
+
+initTheme();
 startWireframe(document.querySelector<HTMLCanvasElement>("#wire")!);
