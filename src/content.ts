@@ -19,6 +19,11 @@ export interface Content {
     playUrl: string;
     sourceUrl: string;
   };
+  playground: {
+    name: string;
+    description: string;
+    sourceUrl: string;
+  };
   links: Link[];
 }
 
@@ -54,6 +59,12 @@ export const content: Content = {
       "A standalone browser roguelike set in a dry corporate office. Solve office puzzles against the shift clock, earn credits, buy perks and office decor, and try to override the day. Russian and English UI.",
     playUrl: "https://orlovmyk.github.io/override-day-game/",
     sourceUrl: "https://github.com/orlovmyk/override-day-game",
+  },
+  playground: {
+    name: "kube-hetzner-argocd-playground",
+    description:
+      "An on-demand Kubernetes (k3s) cluster created with Terraform, preconfigured with basic GitOps services such as Argo CD and Gitea. Use it as a template for your own cluster and add other services through GitOps.",
+    sourceUrl: "https://github.com/orlovmyk/kube-hetzner-argocd-playground",
   },
   links: [
     { label: "GitHub", href: "https://github.com/orlovmyk", handle: "github.com/orlovmyk" },

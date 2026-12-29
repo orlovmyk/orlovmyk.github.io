@@ -29,6 +29,24 @@ const thumb = `
   <text x="228" y="22" fill="currentColor" font-size="9" opacity=".7">SHIFT CLOCK</text>
 </svg>`;
 
+const clusterThumb = `
+<svg class="thumb" viewBox="0 0 320 200" role="img" aria-label="Wireframe sketch of a Kubernetes control plane connected to worker nodes">
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M92 24l62.4 30.4 16 67.2-43.2 54.4h-70.4l-43.2-54.4 16-67.2z"/>
+    <path d="M92 24v64M29.6 54.4L92 88l62.4-33.6M13.6 121.6L92 88l78.4 33.6M56.8 176L92 88l35.2 88" opacity=".45"/>
+    <circle cx="92" cy="88" r="10" opacity=".8"/>
+    <path d="M157 66L236 36M165 100H236M168 112L236 164" stroke-dasharray="3 4" opacity=".6"/>
+    <rect x="236" y="22" width="60" height="28" rx="2"/>
+    <rect x="236" y="86" width="60" height="28" rx="2"/>
+    <rect x="236" y="150" width="60" height="28" rx="2"/>
+    <path d="M244 30h22M244 40h14M244 94h22M244 104h14M244 158h22M244 168h14" opacity=".6"/>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity=".5">
+    <path d="M6 14V6h8M314 14V6h-8M6 186v8h8M314 186v8h-8"/>
+  </g>
+  <text x="196" y="194" fill="currentColor" font-size="9" opacity=".7">k3s · ARGO CD</text>
+</svg>`;
+
 document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
 <a class="skip" href="#main">Skip to content</a>
 <div class="ruler" aria-hidden="true"></div>
@@ -39,7 +57,7 @@ ${themeMarkup()}
     <h1>${esc(c.name)}</h1>
     <p class="role">${esc(c.role)}<span class="cursor" aria-hidden="true">_</span></p>
     <nav class="hero-nav" aria-label="Sections">
-      <a href="#about">about</a><a href="#links">links</a><a href="#games">games</a>
+      <a href="#about">about</a><a href="#links">links</a><a href="#graveyard">graveyard</a>
     </nav>
   </div>
   <div class="hero-art">
@@ -91,16 +109,27 @@ ${themeMarkup()}
       </div>
     </details>
   </section>
-  <section id="games" class="frame" aria-labelledby="games-h">
-    <p class="label">03 / games</p>
-    <h2 id="games-h">${esc(c.game.name)}</h2>
+  <section id="graveyard" class="frame" aria-labelledby="graveyard-h">
+    <p class="label">03 / graveyard</p>
+    <h2 id="graveyard-h">Graveyard</h2>
     <div class="game">
       <div class="game-art">${thumb}</div>
       <div>
+        <h3 class="game-name">${esc(c.game.name)}</h3>
         <p class="lead">${esc(c.game.description)}</p>
         <p class="actions">
           <a class="btn primary" href="${esc(c.game.playUrl)}" rel="noopener">▶ Play</a>
           <a class="btn" href="${esc(c.game.sourceUrl)}" rel="noopener">Source</a>
+        </p>
+      </div>
+    </div>
+    <div class="game game-sep">
+      <div class="game-art">${clusterThumb}</div>
+      <div>
+        <h3 class="game-name">${esc(c.playground.name)}</h3>
+        <p class="lead">${esc(c.playground.description)}</p>
+        <p class="actions">
+          <a class="btn" href="${esc(c.playground.sourceUrl)}" rel="noopener">Source</a>
         </p>
       </div>
     </div>
